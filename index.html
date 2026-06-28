@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>For Xyler</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0806;
+  --marble: #c9b99a;
+  --marble-dim: #7a6a55;
+  --dust: #4a3f32;
+  --ash: #1a150f;
+  --gold: #b8923a;
+  --gold-dim: rgba(184, 146, 58, 0.15);
+  --text: #d4c4a8;
+  --muted: #6b5d4a;
+  --red: #8b2020;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'EB Garamond', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* === ANIMATED BACKGROUND === */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.raindrop {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(184,146,58,0.08), transparent);
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  from { transform: translateY(-100vh); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.4; }
+  to { transform: translateY(100vh); opacity: 0; }
+}
+
+.embers {
+  position: absolute;
+  inset: 0;
+}
+
+.ember {
+  position: absolute;
+  border-radius: 50%;
+  animation: drift ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.3; }
+  100% { transform: translateY(-120vh) translateX(var(--dx)) scale(0); opacity: 0; }
+}
+
+.colosseum-silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 35vh;
+  opacity: 0.06;
+}
+
+.fog {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 70%, rgba(184,146,58,0.03) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 30%, rgba(139,32,32,0.04) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 50%, rgba(10,8,6,0.6) 0%, transparent 80%);
+}
+
+/* === WELCOME SCREEN === */
+#welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #110d08 0%, #050402 100%);
+  padding: 2rem;
+  text-align: center;
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+#welcome.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.laurel-divider {
+  font-size: 1.4rem;
+  color: var(--gold);
+  opacity: 0.6;
+  letter-spacing: 0.3em;
+  margin: 1.2rem 0;
+  animation: glow 3s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.rome-arch {
+  width: min(280px, 80vw);
+  margin-bottom: 1.5rem;
+  opacity: 0.7;
+}
+
+.welcome-eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+  margin-bottom: 1rem;
+}
+
+.welcome-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--marble);
+  line-height: 1.1;
+  margin-bottom: 0.3rem;
+}
+
+.welcome-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--marble-dim);
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.welcome-body {
+  max-width: 380px;
+  font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  font-style: italic;
+}
+
+.welcome-body strong {
+  color: var(--marble-dim);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.btn-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  position: relative;
+  min-height: 60px;
+}
+
+.btn-yes {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  padding: 0.75rem 2.5rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.btn-yes::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(184,146,58,0.2);
+}
+
+.btn-yes:hover {
+  background: var(--gold-dim);
+  box-shadow: 0 0 20px rgba(184,146,58,0.1);
+}
+
+.btn-no {
+  background: transparent;
+  border: 1px solid var(--dust);
+  color: var(--muted);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-style: italic;
+  padding: 0.75rem 2rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: color 0.2s, border-color 0.2s;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.roman-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--dust);
+  margin-top: 2rem;
+  letter-spacing: 0.05em;
+}
+
+/* === MAIN CONTENT === */
+#main {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1s ease 0.3s;
+  padding-bottom: 5rem;
+}
+
+#main.visible { opacity: 1; }
+
+.hero {
+  text-align: center;
+  padding: 5rem 1.5rem 3rem;
+  border-bottom: 1px solid rgba(74, 63, 50, 0.3);
+  position: relative;
+}
+
+.hero::after {
+  content: '𓂀';
+  position: absolute;
+  bottom: -0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg);
+  padding: 0 1rem;
+  color: var(--dust);
+  font-size: 0.9rem;
+}
+
+.hero-eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.6;
+  margin-bottom: 1.2rem;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--marble);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  font-style: italic;
+  color: var(--marble-dim);
+  opacity: 0.7;
+}
+
+.qs-container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 3rem 1.2rem 2rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 3rem 0 1.2rem;
+}
+
+.section-head::before, .section-head::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--dust), transparent);
+}
+
+.section-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+.q-card {
+  border: 1px solid rgba(74, 63, 50, 0.4);
+  border-radius: 2px;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  background: rgba(26, 21, 15, 0.6);
+  transition: border-color 0.3s;
+}
+
+.q-card:hover { border-color: rgba(184,146,58,0.3); }
+.q-card.open { border-color: rgba(184,146,58,0.5); }
+
+.q-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.1rem 1.2rem;
+  cursor: pointer;
+  gap: 1rem;
+  user-select: none;
+}
+
+.q-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.q-icon {
+  flex-shrink: 0;
+  color: var(--dust);
+  font-size: 1.2rem;
+  line-height: 1;
+  margin-top: 0.15rem;
+  transition: transform 0.3s, color 0.3s;
+}
+
+.q-card.open .q-icon {
+  transform: rotate(45deg);
+  color: var(--gold);
+}
+
+.q-answer {
+  display: none;
+  padding: 0 1.2rem 1.2rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid rgba(74,63,50,0.3);
+}
+
+.q-card.open .q-answer { display: block; }
+
+.q-answer p {
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  color: #8a7a64;
+  line-height: 1.85;
+  padding-top: 0.9rem;
+  font-style: italic;
+}
+
+.q-answer p + p { padding-top: 0.5rem; }
+
+footer {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-top: 1px solid rgba(74,63,50,0.2);
+}
+
+.footer-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--marble-dim);
+  opacity: 0.5;
+  margin-bottom: 0.5rem;
+}
+
+.footer-translation {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--dust);
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-layer">
+  <div class="rain" id="rain"></div>
+  <div class="embers" id="embers"></div>
+  <svg class="colosseum-silhouette" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 300 L0 200 Q60 180 80 200 L80 180 Q90 160 100 180 L100 160 Q110 140 120 160 L120 140 Q130 120 140 140 L140 120 Q150 100 160 120 L160 100 Q170 80 180 100 L180 80 Q200 60 220 80 L220 60 Q240 40 260 60 L260 40 Q280 20 300 40 L300 60 Q320 40 340 60 L340 40 Q360 20 380 40 L380 60 Q400 40 420 60 L420 40 Q440 20 460 40 L460 60 Q480 40 500 60 L500 80 Q520 60 540 80 L540 100 Q560 80 580 100 L580 120 Q600 100 620 120 L620 140 Q640 120 660 140 L660 160 Q680 140 700 160 L700 180 Q720 160 740 180 L740 200 Q760 180 800 200 L820 180 Q840 160 860 180 L860 160 Q880 140 900 160 L900 140 Q920 120 940 140 L940 120 Q960 100 980 120 L980 100 Q1000 80 1020 100 L1020 120 Q1040 100 1060 120 L1060 140 Q1080 120 1100 140 L1100 160 Q1120 140 1140 160 L1140 200 Q1160 180 1200 200 L1200 300 Z" fill="#b8923a"/>
+    <!-- Arches -->
+    <ellipse cx="300" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="360" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="420" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="480" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="540" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="600" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="660" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="720" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="780" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="840" cy="120" rx="25" ry="35" fill="#0a0806"/>
+    <ellipse cx="900" cy="120" rx="25" ry="35" fill="#0a0806"/>
+  </svg>
+  <div class="fog"></div>
+</div>
+
+<!-- Welcome Screen -->
+<div id="welcome">
+  <svg class="rome-arch" viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 170 L20 60 Q140 -20 260 60 L260 170" stroke="#b8923a" stroke-width="1" fill="none" opacity="0.5"/>
+    <path d="M40 170 L40 75 Q140 10 240 75 L240 170" stroke="#b8923a" stroke-width="0.5" fill="none" opacity="0.25"/>
+    <line x1="10" y1="170" x2="270" y2="170" stroke="#b8923a" stroke-width="0.5" opacity="0.4"/>
+    <circle cx="140" cy="58" r="4" fill="#b8923a" opacity="0.4"/>
+    <path d="M80 170 L80 105 Q140 70 200 105 L200 170" stroke="#7a6a55" stroke-width="0.5" fill="rgba(184,146,58,0.03)" opacity="0.6"/>
+    <path d="M50 180 L50 170 M90 180 L90 170 M130 180 L130 170 M170 180 L170 170 M210 180 L210 170 M250 180 L250 170" stroke="#4a3f32" stroke-width="1"/>
+  </svg>
+
+  <div class="welcome-eyebrow">A message from someone who still thinks about you</div>
+  <div class="welcome-title">Xyler,</div>
+  <div class="laurel-divider">⸻ ✦ ⸻</div>
+  <div class="welcome-subtitle">you don't have to read this.<br>but i hope you do.</div>
+
+  <div class="welcome-body">
+    I have questions I never got to ask.<br>
+    Not to hurt you. Not to argue.<br><br>
+    Just because <strong>I was left without knowing</strong>,<br>
+    and some part of me still needs to understand.<br><br>
+    Will you give me a few minutes?
+  </div>
+
+  <div class="btn-row" id="btnRow">
+    <button class="btn-yes" onclick="enter()">Yes, I'll read it</button>
+    <button class="btn-no" id="noBtn" onmouseover="moveNo(event)" ontouchstart="moveNo(event)">No</button>
+  </div>
+
+  <div class="roman-quote">"Roma non fu costruita in un giorno." — Neither was this pain.</div>
+</div>
+
+<!-- Main Content -->
+<div id="main">
+  <div class="hero">
+    <div class="hero-eyebrow">Roma Aeterna · For Xyler</div>
+    <div class="hero-title">Things I needed<br>you to hear.</div>
+    <div class="hero-sub">Questions I never got to ask.</div>
+  </div>
+
+  <div class="qs-container" id="qlist"></div>
+
+  <footer>
+    <div class="footer-latin">Dum spiro, spero.</div>
+    <div class="footer-translation">While I breathe, I hope.</div>
+  </footer>
+</div>
+
+<script>
+// Rain
+const rain = document.getElementById('rain');
+for (let i = 0; i < 60; i++) {
+  const d = document.createElement('div');
+  d.className = 'raindrop';
+  d.style.cssText = `
+    left: ${Math.random()*100}%;
+    height: ${40 + Math.random()*80}px;
+    animation-duration: ${1.5 + Math.random()*2.5}s;
+    animation-delay: ${Math.random()*3}s;
+    opacity: ${0.03 + Math.random()*0.06};
+  `;
+  rain.appendChild(d);
+}
+
+// Embers
+const embers = document.getElementById('embers');
+const colors = ['rgba(184,146,58,', 'rgba(139,32,32,', 'rgba(180,120,40,'];
+for (let i = 0; i < 25; i++) {
+  const e = document.createElement('div');
+  e.className = 'ember';
+  const c = colors[Math.floor(Math.random()*colors.length)];
+  const size = 1 + Math.random()*2.5;
+  e.style.cssText = `
+    left: ${Math.random()*100}%;
+    bottom: ${Math.random()*30}%;
+    width: ${size}px;
+    height: ${size}px;
+    background: ${c}${0.4 + Math.random()*0.4});
+    --dx: ${(Math.random()-0.5)*200}px;
+    animation-duration: ${4 + Math.random()*8}s;
+    animation-delay: ${Math.random()*6}s;
+    box-shadow: 0 0 ${size*2}px ${c}0.3);
+  `;
+  embers.appendChild(e);
+}
+
+// Elusive No button
+let noMoves = 0;
+const noBtn = document.getElementById('noBtn');
+const btnRow = document.getElementById('btnRow');
+
+function moveNo(e) {
+  e.preventDefault();
+  noMoves++;
+  const row = btnRow.getBoundingClientRect();
+  const maxX = row.width - noBtn.offsetWidth - 120;
+  const maxY = 80;
+
+  let nx, ny;
+  const attempts = 8;
+  for (let i = 0; i < attempts; i++) {
+    nx = 60 + Math.random() * maxX;
+    ny = (Math.random() - 0.5) * maxY;
+    const btnRect = document.querySelector('.btn-yes').getBoundingClientRect();
+    const rowLeft = row.left;
+    if (Math.abs((rowLeft + nx) - btnRect.left) > 90) break;
+  }
+
+  noBtn.style.cssText = `
+    position: absolute;
+    right: auto;
+    top: auto;
+    transform: none;
+    left: ${nx}px;
+    top: calc(50% + ${ny}px);
+    transition: left 0.15s ease, top 0.15s ease;
+    font-size: ${Math.max(0.6, 1 - noMoves * 0.05)}rem;
+    opacity: ${Math.max(0.15, 1 - noMoves * 0.08)};
+  `;
+
+  if (noMoves > 10) {
+    noBtn.style.display = 'none';
+  }
+}
+
+function enter() {
+  document.getElementById('welcome').classList.add('hidden');
+  const main = document.getElementById('main');
+  main.classList.add('visible');
+  setTimeout(() => main.scrollIntoView({ behavior: 'smooth' }), 100);
+}
+
+// Questions
+const questions = [
+  {
+    cat: "What I Did Wrong",
+    items: [
+      {
+        q: "Did I do something wrong, or was it always going to end like this?",
+        a: "I've gone over everything. Every conversation, every moment. I need to know if there was something I did — something real I could have changed — or if you had already decided before I ever got the chance."
+      },
+      {
+        q: "Was I not enough, or was I just not what you wanted anymore?",
+        a: "Those are different things, and they hurt differently. If I wasn't enough, maybe I could have grown. If I just wasn't what you wanted anymore — that's something I couldn't have fixed. I need to know which one it was."
+      },
+      {
+        q: "Were there signs I missed? Things you tried to tell me that I didn't hear?",
+        a: "I keep replaying everything. I wonder how many times you were telling me something was wrong and I wasn't listening the way you needed me to. I'm sorry if I wasn't paying attention."
+      },
+      {
+        q: "Did I love you the wrong way?",
+        a: "I gave you everything I knew how to give. But maybe the way I loved didn't reach you the way I meant it to. I want to know — did it ever feel like enough? Even for a moment?"
+      }
+    ]
+  },
+  {
+    cat: "Your Feelings",
+    items: [
+      {
+        q: "Did you ever actually love me, or was I just comfortable for a while?",
+        a: "This is the one that stays with me at night. Because if what you felt was real — even if it changed — I can accept that. But if I was just convenient, I deserve to know. Not to hurt you. Just to know what was real."
+      },
+      {
+        q: "When did your feelings change? Was there a moment?",
+        a: "I don't think it was sudden. I think you knew before you told me. I just want to understand when — when did you start seeing me differently? When did the shift happen?"
+      },
+      {
+        q: "Do you miss me at all, or was leaving easy?",
+        a: "I'm not asking to make you feel guilty. I'm asking because it matters to me whether the time we had meant something to you too. Even a small 'yes, sometimes' would mean more than you know."
+      },
+      {
+        q: "Were you comparing me to him the whole time?",
+        a: "I need to understand if there was a point where you were already looking at someone else while you were still with me. Not to judge you — just to understand what was happening that I couldn't see."
+      }
+    ]
+  },
+  {
+    cat: "Him",
+    items: [
+      {
+        q: "What does he give you that I didn't?",
+        a: "I'm not asking to compete. I genuinely want to understand. Was it something I lacked? Something about who he is? Or just timing — was it just that he appeared at a moment when you were already drifting away from me?"
+      },
+      {
+        q: "Were you with him before we ended?",
+        a: "I need honesty here more than kindness. If things overlapped — if you had feelings for him while we were still together — I deserve to know that. I can handle the truth better than I can handle not knowing."
+      },
+      {
+        q: "Did you think about what this would do to me?",
+        a: "I know you can't control who you have feelings for. But I wonder if, in the middle of everything, you thought about me. About what this would feel like from where I was standing."
+      }
+    ]
+  },
+  {
+    cat: "Closure",
+    items: [
+      {
+        q: "Why didn't you tell me things were wrong before it got to this?",
+        a: "If you had told me — if you'd said 'something is off' or 'I'm not happy' — I would have tried. I would have fought for us. You didn't give me that chance. And I don't know how to let that go."
+      },
+      {
+        q: "Is there anything I could have said that would have changed things?",
+        a: "I've written a hundred messages I never sent. I've said things in my head that I never got to say out loud. I just need to know — was there a version of this where I could have said the right thing and you would have stayed?"
+      },
+      {
+        q: "Do I deserve an explanation — a real one?",
+        a: "Not the version that protects your feelings. The real one. The one that's honest even if it hurts. I would rather carry a hard truth than keep living inside a question with no answer."
+      },
+      {
+        q: "What do I do with all the things I still feel for you?",
+        a: "I'm not asking you to come back. I'm just asking — where does it go? The love that doesn't have anywhere to land anymore. The part of me that still reaches for you in the morning before I'm awake enough to remember. What do I do with that?"
+      }
+    ]
+  }
+];
+
+function renderQuestions() {
+  const list = document.getElementById('qlist');
+  let html = '';
+  questions.forEach((section, si) => {
+    html += `<div class="section-head"><span class="section-label">${section.cat}</span></div>`;
+    section.items.forEach((item, qi) => {
+      const id = `q-${si}-${qi}`;
+      html += `
+        <div class="q-card" id="${id}">
+          <div class="q-header" onclick="toggle('${id}')">
+            <div class="q-text">${item.q}</div>
+            <div class="q-icon">+</div>
+          </div>
+          <div class="q-answer"><p>${item.a}</p></div>
+        </div>
+      `;
+    });
+  });
+  list.innerHTML = html;
+}
+
+function toggle(id) {
+  const card = document.getElementById(id);
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.q-card.open').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+renderQuestions();
+</script>
+</body>
+</html>
